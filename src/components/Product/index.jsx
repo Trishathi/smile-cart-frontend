@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 
 import productsApi from "apis/products";
 import { PageNotFound, PageLoader } from "components/commons";
+import AddToCart from "components/commons/AddToCart";
 import { LeftArrow } from "neetoicons";
 import { Typography } from "neetoui";
 import { append, isNotNil } from "ramda";
@@ -75,6 +76,7 @@ const Product = () => {
           >
             {discountPercentage}% off
           </Typography>
+          <AddToCart {...{ slug }} />
         </div>
       </div>
     </div>
