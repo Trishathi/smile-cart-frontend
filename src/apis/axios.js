@@ -1,5 +1,6 @@
 import axios from "axios";
-import { keysToCamelCase } from "neetocist";
+import { keysToCamelCase, serializeKeysToSnakeCase } from "neetocist";
+import { evolve } from "ramda";
 
 const transformResponseKeysToCamelCase = response => {
   if (response.data) response.data = keysToCamelCase(response.data);
@@ -13,6 +14,15 @@ const responseInterceptors = () => {
   });
 };
 
+const requestInterceptors = () => {
+  axios.interceptors.request.use(request =>
+    evolve(
+      { data: serializeKeysToSnakeCase, params: serializeKeysToSnakeCase },
+      request
+    )
+  );
+};
+
 const setHttpHeaders = () => {
   axios.defaults.headers = {
     Accept: "application/json",
@@ -24,4 +34,5 @@ export default function initializeAxios() {
     "https://smile-cart-backend-staging.neetodeployapp.com/";
   setHttpHeaders();
   responseInterceptors();
+  requestInterceptors();
 }
