@@ -1,27 +1,30 @@
 import { useState, useEffect, useRef } from "react";
 
 import classNames from "classnames";
+import { useShowProduct } from "hooks/reactQuery/useProductsApi";
 import { Left, Right } from "neetoicons";
 import { Button } from "neetoui";
+import { append } from "ramda";
+import { useParams } from "react-router-dom";
 
-const Carousel = ({ imageUrls, title }) => {
+const Carousel = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const timerRef = useRef(null);
-  useEffect(() => {
-    timerRef.current = setInterval(handleNext, 3000);
 
-    return () => {
-      clearInterval(timerRef.current);
-    };
-  }, []);
+  const { slug } = useParams();
+
+  const timerRef = useRef(null);
+
+  const { data: { imageUrl, imageUrls: partialImageUrls, title } = {} } =
+    useShowProduct(slug);
+
+  const imageUrls = append(imageUrl, partialImageUrls);
+
+  const handleNext = () =>
+    setCurrentIndex(prevIndex => (prevIndex + 1) % imageUrls.length);
 
   const resetTimer = () => {
     clearInterval(timerRef.current);
     timerRef.current = setInterval(handleNext, 3000);
-  };
-
-  const handleNext = () => {
-    setCurrentIndex(nextIndex => (nextIndex + 1) % imageUrls.length);
   };
 
   const handlePrevious = () => {
@@ -30,6 +33,12 @@ const Carousel = ({ imageUrls, title }) => {
     );
     resetTimer();
   };
+
+  useEffect(() => {
+    timerRef.current = setInterval(handleNext, 3000);
+
+    return () => clearInterval(timerRef.current);
+  }, []);
 
   return (
     <div className="flex flex-col items-center">
@@ -73,4 +82,5 @@ const Carousel = ({ imageUrls, title }) => {
     </div>
   );
 };
+
 export default Carousel;
