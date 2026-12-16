@@ -7,6 +7,7 @@ import useSelectedQuantity from "components/hooks/useSelectedQuantity";
 import { LeftArrow } from "neetoicons";
 import { Typography, Button } from "neetoui";
 import { append, isNotNil } from "ramda";
+import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import routes from "routes";
 
@@ -15,6 +16,9 @@ import Carousel from "./Carousel";
 const Product = () => {
   const [product, setProduct] = useState({});
   const [isLoading, setIsLoading] = useState(true);
+
+  const { t } = useTranslation();
+
   const { slug } = useParams();
   const [isError, setIsError] = useState(false);
   const { selectedQuantity, setSelectedQuantity } = useSelectedQuantity(slug);
@@ -22,8 +26,9 @@ const Product = () => {
     try {
       const response = await productsApi.show(slug);
       setProduct(response);
-    } catch {
+    } catch (error) {
       setIsError(true);
+      console.log(t("error.genericError", { error }));
     } finally {
       setIsLoading(false);
     }
@@ -75,22 +80,22 @@ const Product = () => {
         </div>
         <div className="w-3/5 space-y-4">
           <Typography style="body2">{description}</Typography>
-          <Typography style="body2">MRP: {mrp}</Typography>
+          <Typography style="body2">{t("mrp", { mrp })}</Typography>
           <Typography style="body2" weight="semibold">
-            Offer price: {offerPrice}
+            {t("offerPrice", { offerPrice })}
           </Typography>
           <Typography
             className="text-green-600"
             style="body2"
             weight="semibold"
           >
-            {discountPercentage}% off
+            {t("discountRate", { discountPercentage })}
           </Typography>
           <div className="flex space-x-10">
             <AddToCart {...{ availableQuantity, slug }} />
             <Button
               className="bg-neutral-800 hover:bg-neutral-950"
-              label="Buy now"
+              label={t("buyNow")}
               size="large"
               to={routes.checkout}
               onClick={() => setSelectedQuantity(selectedQuantity || 1)}
