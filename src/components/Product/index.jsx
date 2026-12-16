@@ -3,19 +3,21 @@ import { useState, useEffect } from "react";
 import productsApi from "apis/products";
 import { PageNotFound, PageLoader } from "components/commons";
 import AddToCart from "components/commons/AddToCart";
+import useSelectedQuantity from "components/hooks/useSelectedQuantity";
 import { LeftArrow } from "neetoicons";
-import { Typography } from "neetoui";
+import { Typography, Button } from "neetoui";
 import { append, isNotNil } from "ramda";
-import { useParams, useHistory } from "react-router-dom";
+import { useParams } from "react-router-dom";
+import routes from "routes";
 
 import Carousel from "./Carousel";
 
 const Product = () => {
-  const history = useHistory();
   const [product, setProduct] = useState({});
   const [isLoading, setIsLoading] = useState(true);
   const { slug } = useParams();
   const [isError, setIsError] = useState(false);
+  const { selectedQuantity, setSelectedQuantity } = useSelectedQuantity(slug);
   const fetchProduct = async () => {
     try {
       const response = await productsApi.show(slug);
@@ -84,7 +86,16 @@ const Product = () => {
           >
             {discountPercentage}% off
           </Typography>
-          <AddToCart {...{ availableQuantity, slug }} />
+          <div className="flex space-x-10">
+            <AddToCart {...{ availableQuantity, slug }} />
+            <Button
+              className="bg-neutral-800 hover:bg-neutral-950"
+              label="Buy now"
+              size="large"
+              to={routes.checkout}
+              onClick={() => setSelectedQuantity(selectedQuantity || 1)}
+            />
+          </div>
         </div>
       </div>
     </div>
