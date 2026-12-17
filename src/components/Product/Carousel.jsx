@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, memo } from "react";
+import { useCallback, useState, useEffect, useRef, memo } from "react";
 
 import classNames from "classnames";
 import { useShowProduct } from "hooks/reactQuery/useProductsApi";
@@ -19,8 +19,9 @@ const Carousel = () => {
 
   const imageUrls = append(imageUrl, partialImageUrls);
 
-  const handleNext = () =>
+  const handleNext = useCallback(() => {
     setCurrentIndex(prevIndex => (prevIndex + 1) % imageUrls.length);
+  }, [imageUrls.length]);
 
   const resetTimer = () => {
     clearInterval(timerRef.current);
